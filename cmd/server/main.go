@@ -2,13 +2,18 @@ package main
 
 import (
 	"log"
-	"os"
+	"url-shortener/internal/config"
 
 	"github.com/gin-gonic/gin"
 )
 
 func main() {
-	if err := runMigrations(os.Getenv("DATABASE_URL")); err != nil {
+	cfg, err := config.Load()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	if err := runMigrations(cfg.DatabaseURL); err != nil {
 		log.Fatal("Migration failed: ", err)
 	}
 
@@ -17,8 +22,9 @@ func main() {
 		c.JSON(200, gin.H{"status": "ok"})
 	})
 
-	log.Println("server starting on: 8080")
-	if err := r.Run(":8080"); err != nil {
+	log.Println("server starting on:", cfg.HTTPAddr)
+
+	if err := r.Run(cfg.HTTPAddr); err != nil {
 		log.Fatal(err)
 	}
 }
